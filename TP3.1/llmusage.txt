@@ -1,0 +1,41 @@
+O uso de LLMs no TP3.1 foi principalmente relevante na adaptação das definições do pdr_lia.py do [repositório LC](https://github.com/jmvalenca/LC.git), auxílio na implementação do algoritmo BFS para a resolução exaustiva, debugging e/ou parcial desenvolvimento de algumas funções dos requisitos principais. Por fim, houve uso para a construção do notebook marimo, e sanar algumas dúvidas sobre os conceitos do trabalho prático.
+
+Exemplo de prompt:
+Question: I've written classes on schemas.py on pydantic to encapsulate the behavior of the said processes and system on the assignment, rollback all your work and help me, without writing any code, how to progress using that logic, also read the chapter 4 of the repository https://github.com/jmvalenca/LC/tree/main/cap4 as it is the reference for k-induction, PDR, invariants, etc. I'm mainly in doubt on how to use Z3 to write the behavior associated, such as the transitions, initial state and the SFOTS itself. Help me on this matter specifically
+
+Answer:
+....
+Two practical points:
+- Require N ≥ 2. With N = 1, i+1 mod N = i, so sair and passar would demand t_i' = False and t_i' = True at the same time, and those rules would silently vanish.
+- Keep the rule labels. Build T from a list of (rule name, i, formula) and take its Or. In alínea 4 you have to say which rule and which process moved at each step, and this list lets you check each step's formula against the model.
+
+4. Write I, T, E over a state dict, not over fixed variables
+
+If I, T and E only read s[...] and t[...] and never create variables themselves, you can reuse them for the PDR translation that pdr_lia.py requires:
+
+- CFA works only with z3.Int(name) and z3.Int(name + "'").
+- Build the state dicts as {"w0": Int("w0") == 1, …} and {"w0": Int("w0'") == 1, …}. Your unchanged T then produces the do → do relation. Add the domain constraints 0 ≤ x' ≤ 1 on every branch that writes X′, which the enunciado's technical notes require.
+- The CFA branches are system → do (I on X′ plus domains), do → do (T plus domains) and do → error (E, with x' == x, as in their examples).
+
+5. Where your pydantic classes fit
+
+1. BFS reference (required). Write the four or five rules as a Python function System → list[(rule, i, System)] and run a BFS from the initial System. For N ≤ 3 this is the independent reference the enunciado asks for. There's a bug to fix first: System isn't hashable. I checked, and hash(system) raises TypeError: unhashable type: 'Process', because only System is frozen. Add model_config = ConfigDict(frozen=True) to Process too, otherwise you can't keep a visited set.
+2. Decoding Z3 models. Turn a model into readable states with m.eval(X_k[v], model_completion=True) plus z3.is_true for each w/c/t, then build System(...). You can use this to print the k-induction counterexample (alínea 2) and the BMC trace (alínea 4).
+3. Checking Z3 against Python. For every state the BFS reaches with N ≤ 3:
+   - fix X to that state's values;
+   - list every model of T over X′ (the SAT_mais function in cap4_1_notacao_sat.py does this);
+   - compare those successors with what your Python rules produce.
+
+   If the sets match, your T is correct, and this catches a missing frame condition right away.
+4. Labelling the trace. For two consecutive decoded Systems, the Python rules can tell you which rule and process explain the step. That gives you the rule-and-process annotation for alínea 4.
+
+Suggested order
+
+1. Make Process frozen.
+2. Write the Python rules and the BFS on pydantic.
+3. Build the SFOTS in the professor's dict format: X, clone, I, T, E, with the rule list.
+4. Write the model-to-System decoder.
+5. Cross-check the Z3 successors against the Python successors for N ≤ 3.
+6. Then build k-induction, BMC, the PDR translation and itp_mc on top of these.
+
+Tende-se a utilizar desta forma com perguntas abstratas, requisitando explicitamente para evitar a imediata escrita de código, recorrendo a prompts mais concretos (escrever ou corrigir funções diretamente) em último caso.

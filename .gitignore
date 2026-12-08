@@ -8,3 +8,7 @@ wheels/
 .coverage
 # Virtual environments
 .venv
+
+#IDE, marimo
+.idea/
+__marimo__/
