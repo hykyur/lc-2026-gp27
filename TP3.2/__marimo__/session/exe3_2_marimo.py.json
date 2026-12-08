@@ -1,0 +1,373 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.25.0",
+    "script_metadata_hash": null
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "50cef25040a15c20309122e56de2e873",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "4cd5d0ba9beba45ef291137a7f851f2a",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "# TP3 \u00b7 Exerc\u00edcio 2 \u2014 Raiz quadrada inteira\n\n**L\u00f3gica Computacional \u00b7 Verifica\u00e7\u00e3o formal com Z3 / Spacer**\n\nPretende-se calcular $\\lfloor\\sqrt n\\rfloor$ somando n\u00fameros \u00edmpares,\ncom vari\u00e1veis inteiras **sem sinal de $w$ bits, com $w$ par e positivo**. Queremos descobrir o maior\nlimite de entrada que evita overflow, verificar essa seguran\u00e7a com CHCs\ne provar que o programa termina.\n\n```text\nINPUT n\nassume 0 <= n < B\nr, s, t = 0, 1, 1\nwhile s <= n:\n    r, t = r + 1, t + 2\n    s = s + t\nOUTPUT r\nassert r\u00b2 <= n < (r+1)\u00b2\n```\n\nA soma usa **o valor de `t` j\u00e1 atualizado**. O local `error` significa\noverflow nessa soma; o `assert` da sa\u00edda \u00e9 uma propriedade diferente,\ncujos quadrados s\u00e3o interpretados em inteiros matem\u00e1ticos.\n\n**Abordagem:** construir o CFA e os WP \u2192 codificar CHCs para a frente e\npara tr\u00e1s \u2192 determinar e provar $B_{max}$ \u2192 verificar a termina\u00e7\u00e3o.\nOs testes concretos complementam as consultas simb\u00f3licas; a prova geral\nn\u00e3o depende de enumerar todas as entradas."
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "268d34f3df54e762f87d5363e46fbe9e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"1-cfa-e-weakest-preconditions\">1 \u00b7 CFA e weakest preconditions</h2>\n<span class=\"paragraph\">Separamos a atualiza\u00e7\u00e3o de <code>r,t</code> da soma. No local <code>add</code>, <code>t</code> j\u00e1 \u00e9\n<code>t_next</code>. Os locais <code>stop</code> e <code>error</code> s\u00e3o terminais.</span></span><marimo-mermaid data-diagram='&quot;&#92;nflowchart TD&#92;n    init([init]) --&#92;u003e|&#92;&quot;0 \u2264 n &#92;u003c B; r,s,t := 0,1,1&#92;&quot;| loop{loop}&#92;n    loop --&#92;u003e|&#92;&quot;s \u2264 n; r,t := r+1,t+2 mod 2^w&#92;&quot;| add[add]&#92;n    loop --&#92;u003e|&#92;&quot;s &#92;u003e n&#92;&quot;| stop([stop: OUTPUT r])&#92;n    add --&#92;u003e|&#92;&quot;sem overflow; s := s+t&#92;&quot;| loop&#92;n    add --&#92;u003e|&#92;&quot;overflow em s+t&#92;&quot;| error([error])&#92;n    style stop fill:#dcfce7,stroke:#15803d,color:#14532d&#92;n    style error fill:#fee2e2,stroke:#dc2626,color:#7f1d1d&#92;n&quot;'></marimo-mermaid></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "effeb3728ca9bb233100618a5b5485df",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "Para uma aresta com guarda $g$ e atualiza\u00e7\u00e3o paralela $x:=e$ usamos\n\n$$WP(Q)=g\\Rightarrow Q[x\\leftarrow e].$$\n\n\u00c9 o WP liberal para seguran\u00e7a de uma **aresta guardada**: uma aresta\ndesativada n\u00e3o cria obriga\u00e7\u00f5es. Num local, tomamos a conjun\u00e7\u00e3o dos WP\ndas arestas de sa\u00edda. Para evitar overflow, atribu\u00edmos `False` a `error`\ne `True` a `stop`. Para provar o resultado, usamos o assert em `stop`.\n\nEm `BitVec`, `ULE`, `UGT` e `ULT` fazem compara\u00e7\u00f5es **sem sinal**.\nA condi\u00e7\u00e3o inicial trata `B` como inteiro: se $B\\ge2^w$, todos os valores\nde `n` s\u00e3o admiss\u00edveis. Por exemplo, `w=2, B=4` admite todos os valores de `n`, de 0 a 3."
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "e5a340086d456ef67fdc1e3f73ef1ec9",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: row;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><marimo-ui-element object-id='lEQa-0' random-id='1d6aa4ec-e919-6200-f5cc-ab9e573f3390'><marimo-dropdown data-initial-value='[&quot;4&quot;]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003ew (bits)&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-options='[&quot;2&quot;,&quot;4&quot;,&quot;8&quot;,&quot;12&quot;,&quot;16&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false' data-disabled='false'></marimo-dropdown></marimo-ui-element><marimo-ui-element object-id='lEQa-1' random-id='5bbcb8f0-3804-97c0-9d50-67e985b7dd14'><marimo-dropdown data-initial-value='[&quot;BitVec&quot;]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eCodifica\u00e7\u00e3o do CFA&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-options='[&quot;BitVec&quot;,&quot;Int&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false' data-disabled='false'></marimo-dropdown></marimo-ui-element></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "70a7dba7f271f8474de1e051b5baa747",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: row;justify-content: space-between;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><marimo-stat data-value='&quot;15&quot;' data-label='&quot;M \u00b7 maior valor represent\u00e1vel&quot;' data-bordered='false' data-target_direction='&quot;increase&quot;'></marimo-stat><marimo-stat data-value='&quot;9&quot;' data-label='&quot;B_max \u00b7 limite exclusivo seguro&quot;' data-bordered='false' data-target_direction='&quot;increase&quot;'></marimo-stat><marimo-stat data-value='&quot;10&quot;' data-label='&quot;Primeiro B inseguro&quot;' data-bordered='false' data-target_direction='&quot;increase&quot;'></marimo-stat></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "00b1ed6d44edb5ed5de3cbea2c8b12c1",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "[{'Aresta': 'init \u2192 loop', 'Guarda': 'ULT(n, 9)', 'Atualiza\u00e7\u00e3o paralela': '((r, 0), (s, 1), (t, 1))', 'WP(Q)': 'Implies(ULT(n, 9), Q(n, 0, 1, 1))'}, {'Aresta': 'loop \u2192 add', 'Guarda': 'ULE(s, n)', 'Atualiza\u00e7\u00e3o paralela': '((r, r + 1), (t, t + 2))', 'WP(Q)': 'Implies(ULE(s, n), Q(n, r + 1, s, t + 2))'}, {'Aresta': 'loop \u2192 stop', 'Guarda': 'UGT(s, n)', 'Atualiza\u00e7\u00e3o paralela': 'identidade', 'WP(Q)': 'Implies(UGT(s, n), Q(n, r, s, t))'}, {'Aresta': 'add \u2192 error', 'Guarda': 'ULT(s + t, s)', 'Atualiza\u00e7\u00e3o paralela': 'identidade', 'WP(Q)': 'Implies(ULT(s + t, s), Q(n, r, s, t))'}, {'Aresta': 'add \u2192 loop', 'Guarda': 'Not(ULT(s + t, s))', 'Atualiza\u00e7\u00e3o paralela': '((s, s + t),)', 'WP(Q)': 'Implies(Not(ULT(s + t, s)), Q(n, r, s + t, t))'}]"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "ab0c3785cb7fe44e444bc2ce40adcb4c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "### WP de cada local\n\nUma aresta d\u00e1 uma obriga\u00e7\u00e3o; um local com v\u00e1rias sa\u00eddas exige **todas**\nessas obriga\u00e7\u00f5es. Escrevemos $Q_L$ para a condi\u00e7\u00e3o exigida no local $L$,\n$I\\equiv0\\le n<B$, $G\\equiv s\\le n$ e $O$ para overflow em `s+t`\nno local `add`. As atribui\u00e7\u00f5es de `r,t` s\u00e3o modulares.\n\n| Local | Transformador / condi\u00e7\u00e3o terminal |\n|---|---|\n| `init` | $I\\Rightarrow Q_{loop}[r\\leftarrow0,s\\leftarrow1,t\\leftarrow1]$ |\n| `loop` | $(G\\Rightarrow Q_{add}[r\\leftarrow(r+1)\\bmod2^w,t\\leftarrow(t+2)\\bmod2^w])\\land(\\neg G\\Rightarrow Q_{stop})$ |\n| `add` | $(O\\Rightarrow Q_{error})\\land(\\neg O\\Rightarrow Q_{loop}[s\\leftarrow s+t])$ |\n| `error` | $Q_{error}=\\mathrm{False}$ |\n| `stop` | $Q_{stop}=\\mathrm{True}$ para seguran\u00e7a de overflow; $Q_{stop}\\equiv r^2\\le n<(r+1)^2$ para corre\u00e7\u00e3o do resultado |\n\nCom $Q_{error}=\\mathrm{False}$, o WP de `add` simplifica para\n$\\neg O\\land Q_{loop}[s\\leftarrow s+t]$: \u00e9 obrigat\u00f3rio evitar overflow.\nOs terminais t\u00eam condi\u00e7\u00f5es fixadas, pois n\u00e3o executam mais instru\u00e7\u00f5es.\nEm `Int`, cada obriga\u00e7\u00e3o dos locais n\u00e3o terminais est\u00e1 condicionada ao\ndom\u00ednio $D\\equiv0\\le n,r,s,t\\le M$; em `BitVec` esse dom\u00ednio \u00e9 impl\u00edcito.\nOs quadrados da condi\u00e7\u00e3o de sa\u00edda s\u00e3o sempre inteiros matem\u00e1ticos.\n\nA tabela seguinte calcula estes WP a partir das pr\u00f3prias arestas.\n`Q_loop` e `Q_add` s\u00e3o condi\u00e7\u00f5es simb\u00f3licas dos sucessores, n\u00e3o\ninvariantes j\u00e1 resolvidos. A verifica\u00e7\u00e3o global \u00e9 feita pelas CHCs."
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "386cc3c4526af921c6c241c04e75776a",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "[{'Local': 'init', 'WP \u00b7 seguran\u00e7a': 'Implies(True, And(Implies(ULT(n, 9), Q_loop(n, 0, 1, 1))))', 'WP \u00b7 seguran\u00e7a e resultado': 'Implies(True, And(Implies(ULT(n, 9), Q_loop(n, 0, 1, 1))))'}, {'Local': 'loop', 'WP \u00b7 seguran\u00e7a': 'Implies(True,\\n        And(Implies(ULE(s, n), Q_add(n, r + 1, s, t + 2)),\\n            Implies(UGT(s, n), True)))', 'WP \u00b7 seguran\u00e7a e resultado': 'Implies(True,\\n        And(Implies(ULE(s, n), Q_add(n, r + 1, s, t + 2)),\\n            Implies(UGT(s, n),\\n                    And(BV2Int(r)*BV2Int(r) <= BV2Int(n),\\n                        BV2Int(n) <\\n                        (BV2Int(r) + 1)*(BV2Int(r) + 1)))))'}, {'Local': 'add', 'WP \u00b7 seguran\u00e7a': 'Implies(True,\\n        And(Implies(ULT(s + t, s), False),\\n            Implies(Not(ULT(s + t, s)),\\n                    Q_loop(n, r, s + t, t))))', 'WP \u00b7 seguran\u00e7a e resultado': 'Implies(True,\\n        And(Implies(ULT(s + t, s), False),\\n            Implies(Not(ULT(s + t, s)),\\n                    Q_loop(n, r, s + t, t))))'}, {'Local': 'stop', 'WP \u00b7 seguran\u00e7a': 'True', 'WP \u00b7 seguran\u00e7a e resultado': 'And(BV2Int(r)*BV2Int(r) <= BV2Int(n),\\n    BV2Int(n) < (BV2Int(r) + 1)*(BV2Int(r) + 1))'}, {'Local': 'error', 'WP \u00b7 seguran\u00e7a': 'False', 'WP \u00b7 seguran\u00e7a e resultado': 'False'}]"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "d60bb5ba05d725160b61e78a947305bf",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "### C\u00f3digo e escolhas de representa\u00e7\u00e3o\n\n`expressions` re\u00fane as express\u00f5es usadas no CFA e nas CHCs para que os dois\nmodelos descrevam a mesma atualiza\u00e7\u00e3o. Devolve tamb\u00e9m `domain`: os `BitVec`\nj\u00e1 t\u00eam valores entre 0 e $2^w-1$, mas os `Int` precisam dessas restri\u00e7\u00f5es.\n\n- **`BitVecSort(w)`** reproduz a aritm\u00e9tica modular da m\u00e1quina. Usamos\n  `ULE`, `UGT` e `ULT` porque os operadores habituais de compara\u00e7\u00e3o dos\n  vetores de bits em Z3 interpretam os valores como n\u00fameros com sinal.\n- **`IntSort()`** permite comparar com uma modela\u00e7\u00e3o em inteiros matem\u00e1ticos.\n  No CFA conservamos os m\u00f3dulos. Nas CHCs usamos uma simplifica\u00e7\u00e3o\n  justificada para os estados alcan\u00e7\u00e1veis, explicada na sec\u00e7\u00e3o seguinte.\n- **`ULT(total, s)`** deteta overflow: numa soma sem sinal, o resultado\n  modular fica abaixo de `s` precisamente quando a soma ultrapassa `M`.\n  Em `Int` testamos diretamente `total >= 2**w`.\n- **`admissible`** trata o limite exclusivo `B` \u00e0 parte. Converter `B=2**w`\n  para um vetor de `w` bits daria zero e excluiria indevidamente todas as entradas.\n\n`Edge` \u00e9 uma `dataclass(frozen=True)` para guardar cada aresta com campos\nexpl\u00edcitos e impedir altera\u00e7\u00f5es acidentais. O tuplo `updates` permite que\n`z3.substitute` fa\u00e7a a substitui\u00e7\u00e3o simult\u00e2nea exigida pelo WP: os lados\ndireitos referem-se ao estado anterior, mesmo que v\u00e1rias vari\u00e1veis mudem.\n`Implies` representa a obriga\u00e7\u00e3o apenas quando a guarda est\u00e1 ativa."
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "f553b4d01d58393ce275d3230bb1b5ad",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "emfo",
+      "code_hash": "a332737ff309075a791cc3790ef4a16e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Hstk",
+      "code_hash": "c755c339458b0df73d6893ec42552b57",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "## 2 \u00b7 CHCs e Spacer\n\nEscrevendo $x=(n,r,s,t)$, $I(n)\\equiv0\\le n<B$, $G\\equiv s\\le n$,\n$r'=(r+1)\\bmod2^w$, $t'=(t+2)\\bmod2^w$ e\n$O\\equiv s+t'\\ge2^w$, as regras essenciais s\u00e3o:\n\n| Sentido | Regra |\n|---|---|\n| P\u00f3s-condi\u00e7\u00f5es | $I(n)\\Rightarrow Reach(n,0,1,1)$ |\n| P\u00f3s-condi\u00e7\u00f5es | $Reach(x)\\land G\\land\\neg O\\Rightarrow Reach(n,r',s+t',t')$ |\n| P\u00f3s-condi\u00e7\u00f5es | $Reach(x)\\land G\\land O\\Rightarrow Bad$ |\n| Pr\u00e9-condi\u00e7\u00f5es | $G\\land O\\Rightarrow Unsafe(x)$ |\n| Pr\u00e9-condi\u00e7\u00f5es | $G\\land\\neg O\\land Unsafe(n,r',s+t',t')\\Rightarrow Unsafe(x)$ |\n| Pr\u00e9-condi\u00e7\u00f5es | $I(n)\\land Unsafe(n,0,1,1)\\Rightarrow Bad$ |\n\nAs regras incluem os dom\u00ednios `0..M` em `Int`. Fundimos as duas arestas\ndo corpo nas CHCs, preservando a ordem: primeiro `r_next,t_next`, depois\n`s+t_next`. Em `BitVec`, $O$ \u00e9 `ULT(s+t_next, s)`.\n\n**Consulta `Bad`:** `sat` significa overflow alcan\u00e7\u00e1vel; `unsat` significa\noverflow inacess\u00edvel; `unknown` ou timeout deixam a consulta inconclusiva.\n\n**Porqu\u00ea Z3?** A interface Python permite escrever os dois sistemas de\nHorn e usar `Fixedpoint` com `engine=\"spacer\"`, tanto com vetores de bits\ncomo com inteiros. Cada consulta tem um timeout independente.\n\n**Simplifica\u00e7\u00e3o em Int.** Para $w\\ge2$, antes do primeiro overflow,\n$s=(r+1)^2$ e $t=2r+1$. Na entrada no corpo, $r+1\\le k=\\lfloor\\sqrt M\\rfloor$;\nportanto $r'\\le k$ e $t'\\le2k+1\\le M$. N\u00e3o h\u00e1 wrap de `r,t`, nem na\ntentativa que causa overflow, pelo que podemos omitir esses m\u00f3dulos.\nEsta simplifica\u00e7\u00e3o \u00e9 usada nas CHCs; o CFA mant\u00e9m os m\u00f3dulos em `Int`\npara descrever tamb\u00e9m estados arbitr\u00e1rios. As duas representa\u00e7\u00f5es\nconcordam nas execu\u00e7\u00f5es iniciadas em `init`."
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "nWHF",
+      "code_hash": "8c77151d244ecf2024bcaa1562e43af9",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "### C\u00f3digo e escolhas das consultas\n\nUsamos **`Fixedpoint`** porque as regras s\u00e3o cl\u00e1usulas de Horn recursivas:\n`Reach` depende de estados anteriormente alcan\u00e7\u00e1veis e `Unsafe` depende\nde sucessores inseguros. **Spacer** procura provar ou refutar a\nalcan\u00e7abilidade sem enumerar previamente todas as entradas.\n\n`declare_var` d\u00e1 \u00e0s vari\u00e1veis o papel de vari\u00e1veis universais nas regras;\n`register_relation` identifica os predicados que o motor deve resolver.\n`Bad` e `BadRank` n\u00e3o t\u00eam argumentos porque perguntam apenas se existe\nalguma viola\u00e7\u00e3o. No sentido `pre`, mantemos `Reach` para restringir a\nconsulta de ranking aos estados realmente alcan\u00e7\u00e1veis.\n\nA fun\u00e7\u00e3o `ranking` converte `s` com `BV2Int` quando necess\u00e1rio: uma medida\nde termina\u00e7\u00e3o tem de diminuir nos naturais, sem dar a volta a zero.\nNas regras sobre `BitVec`, usamos o teste equivalente `ULE(sn,s)` para\nevitar misturar aritm\u00e9tica inteira e vetores de bits dentro do solver.\n\n`Result` guarda estado, dura\u00e7\u00e3o e raz\u00e3o de uma consulta. `time.monotonic()`\nmede o tempo decorrido sem depender de acertos do rel\u00f3gio do sistema.\nCapturamos apenas exce\u00e7\u00f5es de timeout conhecidas; outras exce\u00e7\u00f5es s\u00e3o\npropagadas para n\u00e3o apresentar erros de programa\u00e7\u00e3o como resultados\ninconclusivos. Um timeout nunca \u00e9 convertido em `unsat`."
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "iLit",
+      "code_hash": "f6146eea7b554555c065cbdc71373551",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ZHCJ",
+      "code_hash": "9e2cb63b2a3975f2f5050ee63d05ec29",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "327a5bff13dcd9603989bdff8da509d6",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "## 3 \u00b7 Maior B seguro e corre\u00e7\u00e3o do resultado\n\n$$M=2^w-1,\\qquad k=\\operatorname{isqrt}(M),\\qquad B_{max}=k^2.$$\n\nComo $w$ \u00e9 par, escrevemos $a=2^{w/2}$. Temos\n$(a-1)^2\\le a^2-1=M<a^2$, logo $k=a-1$. Portanto,\n\n$$\\boxed{B_{max}=(2^{w/2}-1)^2}.$$\n\nEste limite \u00e9 exclusivo: todas as entradas $n<B_{max}$ s\u00e3o seguras;\npara $B=B_{max}+1$, a entrada $n=B_{max}$ j\u00e1 \u00e9 admitida e provoca erro.\n\nPara $w\\ge2$, o invariante na entrada do ciclo \u00e9\n$s=(r+1)^2$ e $t=2r+1$. Vale inicialmente e \u00e9 preservado, sem overflow,\nporque $(r+1)^2+(2r+3)=(r+2)^2$.\n\n- **Seguran\u00e7a:** se $n<k^2$, a guarda s\u00f3 permite executar o corpo com\n  $r+1\\le k-1$. A soma seguinte produz no m\u00e1ximo $k^2\\le M$.\n- **Inseguran\u00e7a:** para $n=k^2$, alcan\u00e7amos $(r,s,t)=(k-1,k^2,2k-1)$.\n  A pr\u00f3xima soma produz $(k+1)^2>M$. Logo `B_max+1` admite overflow.\n\n**Assert na sa\u00edda normal.** A sa\u00edda exige $s>n$, dando $n<(r+1)^2$.\nPara $r=0$, $r^2\\le n$ segue da precondi\u00e7\u00e3o. Depois de uma itera\u00e7\u00e3o,\na antiga guarda d\u00e1 $r_{novo}^2=s_{antigo}\\le n$.\nAssim, o resultado devolvido \u00e9 $\\lfloor\\sqrt n\\rfloor$.\n\n### Simulador de uma entrada\n\nExperimenta a \u00faltima entrada segura `B_max\u22121` e a primeira que provoca\noverflow, `B_max`. O tra\u00e7o mostra estados na entrada do ciclo."
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "qnkX",
+      "code_hash": "72169769e9215a527c802debd32c412e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "&lt;marimo-number data-initial-value=&#x27;9&#x27; data-label=&#x27;&amp;quot;&amp;#92;u003cspan class=&amp;#92;&amp;quot;markdown prose dark:prose-invert contents&amp;#92;&amp;quot;&amp;#92;u003e&amp;#92;u003cspan class=&amp;#92;&amp;quot;paragraph&amp;#92;&amp;quot;&amp;#92;u003eEntrada n&amp;#92;u003c/span&amp;#92;u003e&amp;#92;u003c/span&amp;#92;u003e&amp;quot;&#x27; data-start=&#x27;0&#x27; data-stop=&#x27;15&#x27; data-step=&#x27;1&#x27; data-debounce=&#x27;false&#x27; data-full-width=&#x27;false&#x27; data-disabled=&#x27;false&#x27;&gt;&lt;/marimo-number&gt;"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "TqIu",
+      "code_hash": "03dd50ed46e89765296906611a8af725",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><marimo-callout-output data-html='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003e&#92;u003cstrong&#92;u003eOverflow:&#92;u003c/strong&#92;u003e a pr\u00f3xima soma vale 16 &amp;gt; M=15.&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-kind='&quot;danger&quot;'></marimo-callout-output><marimo-ui-element object-id='TqIu-0' random-id='c2d78dab-c8ee-5076-8023-5da718e6b6e7'><marimo-table data-initial-value='[]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eTra\u00e7o concreto e ranking&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-data='&quot;[{&#92;&quot;Itera\u00e7\u00e3o&#92;&quot;:0,&#92;&quot;r&#92;&quot;:0,&#92;&quot;s&#92;&quot;:1,&#92;&quot;t&#92;&quot;:1,&#92;&quot;rho = M\u2212s&#92;&quot;:14,&#92;&quot;s \u2264 n&#92;&quot;:true},{&#92;&quot;Itera\u00e7\u00e3o&#92;&quot;:1,&#92;&quot;r&#92;&quot;:1,&#92;&quot;s&#92;&quot;:4,&#92;&quot;t&#92;&quot;:3,&#92;&quot;rho = M\u2212s&#92;&quot;:11,&#92;&quot;s \u2264 n&#92;&quot;:true},{&#92;&quot;Itera\u00e7\u00e3o&#92;&quot;:2,&#92;&quot;r&#92;&quot;:2,&#92;&quot;s&#92;&quot;:9,&#92;&quot;t&#92;&quot;:5,&#92;&quot;rho = M\u2212s&#92;&quot;:6,&#92;&quot;s \u2264 n&#92;&quot;:true}]&quot;' data-total-rows='3' data-total-columns='6' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='false' data-page-size='10' data-show-filters='false' data-show-download='true' data-show-search='true' data-show-column-summaries='false' data-show-data-types='true' data-show-page-size-selector='false' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-hidden-columns='[]' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Vxnm",
+      "code_hash": "3e072a1cb4b76e879dce3a2272133d7c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 300\"\n    role=\"img\" aria-label=\"Evolu\u00e7\u00e3o de s por itera\u00e7\u00e3o, com limites n e M\"\n    style=\"width:100%;background:#f8fafc;border-radius:12px\">\n    <text x=\"55\" y=\"24\" fill=\"#0f172a\" font-size=\"16\">Evolu\u00e7\u00e3o de s \u00b7 soma matem\u00e1tica</text>\n    <path d=\"M55 40 V245 H650\" fill=\"none\" stroke=\"#64748b\"/>\n    <path d=\"M55 132.5 H650\" stroke=\"#059669\" stroke-dasharray=\"5 4\"/>\n    <path d=\"M55 57.5 H650\" stroke=\"#dc2626\" stroke-dasharray=\"5 4\"/>\n    <text x=\"655\" y=\"136.5\" fill=\"#047857\" font-size=\"12\">n=9</text>\n    <text x=\"655\" y=\"50.5\" fill=\"#b91c1c\" font-size=\"12\">M=15</text>\n    <polyline points=\"55.0,232.5 251.7,195.0 448.3,132.5 645.0,45.0\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"3\"/>\n    <text x=\"55\" y=\"268\" fill=\"#334155\" font-size=\"12\">0</text>\n    <text x=\"500\" y=\"285\" fill=\"#334155\" font-size=\"12\">Itera\u00e7\u00e3o / tentativa de soma</text>\n    </svg>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "DnEU",
+      "code_hash": "746ffd1891712f2c9687965f43935e37",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "## 4 \u00b7 Termina\u00e7\u00e3o\n\n$$\\rho=M-s\\quad\\text{(valor inteiro, n\u00e3o modular).}$$\n\n`BadRank` procura um estado alcan\u00e7\u00e1vel com $\\rho<0$, ou uma itera\u00e7\u00e3o\ncompleta, sem overflow, com $\\rho'\\ge\\rho$.\n\nPara as larguras pares positivas, $t'=2r+3>0$. Uma itera\u00e7\u00e3o que\nregressa ao ciclo tem $s'=s+t'>s$, logo $\\rho'<\\rho$. Como $s\\le M$,\no ranking \u00e9 n\u00e3o negativo. Uma sequ\u00eancia decrescente nos naturais \u00e9\nfinita, portanto n\u00e3o existem infinitas itera\u00e7\u00f5es completas.\nUma transi\u00e7\u00e3o para `error` termina imediatamente a execu\u00e7\u00e3o; uma\nsa\u00edda para `stop` tamb\u00e9m termina.\n\nEm `BitVec`, a implementa\u00e7\u00e3o codifica as condi\u00e7\u00f5es equivalentes\n`False` para $\\rho<0$ e `ULE(s_next,s)` para $\\rho'\\ge\\rho$.\nIsto evita misturar teorias no Spacer, mantendo a interpreta\u00e7\u00e3o inteira\nde $\\rho$. O sistema para tr\u00e1s usa um `Reach` independente para ranking."
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ulZA",
+      "code_hash": "059702eb9606bf235ccdacc8c3cb25dd",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "### Porqu\u00ea um simulador independente?\n\n`concrete_trace` executa o algoritmo com inteiros Python e aplica `% 2**w`\n\u00e0s atualiza\u00e7\u00f5es de `r` e `t`. Testa a soma antes de guardar `s`, para\nidentificar a transi\u00e7\u00e3o para `error`, e conserva o tra\u00e7o para inspe\u00e7\u00e3o.\nO `assert` verifica a especifica\u00e7\u00e3o em inteiros matem\u00e1ticos em cada sa\u00edda\nnormal: usar quadrados modulares poderia esconder um resultado incorreto.\n\n`check_concrete` enumera todas as entradas apenas para larguras pequenas.\n\u00c9 uma verifica\u00e7\u00e3o cruzada da codifica\u00e7\u00e3o simb\u00f3lica e do limite calculado;\na prova para qualquer largura \u00e9 a demonstra\u00e7\u00e3o da sec\u00e7\u00e3o 3.\n`math.isqrt(M)` calcula a raiz inteira exatamente, sem arredondamentos\nde v\u00edrgula flutuante perto da fronteira de seguran\u00e7a."
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ecfG",
+      "code_hash": "a42ef8ccbf6e4de152c55b3cef84da57",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Pvdt",
+      "code_hash": "8f4b8f68c0fc0aeb0d31944711297842",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "## 5 \u00b7 Testes de corre\u00e7\u00e3o, efici\u00eancia e escalabilidade\n\nA bateria executa `Bad` e `BadRank` para **B_max e B_max+1**, nos dois\nsentidos e nas duas codifica\u00e7\u00f5es: **16 consultas por largura**.\nPara $w\\le10$, enumera tamb\u00e9m todas as entradas e compara o simulador\ncom o limite provado, verificando o assert em cada sa\u00edda normal.\n\nO caso `w=2` testa a menor largura permitida; `w=4` permite inspecionar\no contraexemplo manualmente. `w=8` representa uma palavra de um byte.\n`w=12,16` permitem estudar escalabilidade sem enumerar o espa\u00e7o inteiro.\nO algoritmo concreto requer $O(\\sqrt n)$ itera\u00e7\u00f5es; os tempos do Spacer\nmedem uma an\u00e1lise simb\u00f3lica e n\u00e3o t\u00eam necessariamente o mesmo crescimento.\n\nO timeout \u00e9 **por consulta**. Os valores por omiss\u00e3o admitem at\u00e9 cerca\nde 48 segundos no solver. Aumentar o timeout ou a largura pode tornar\na execu\u00e7\u00e3o mais demorada. `unknown` e timeout n\u00e3o s\u00e3o provas."
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ZBYS",
+      "code_hash": "70665d54e20cb2c72798afbd8079e05c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><div style='display: flex;flex: 1;flex-direction: row;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><marimo-ui-element object-id='ZBYS-0' random-id='2d077a88-b616-9b9a-36e5-ce2fc3efe3e6'><marimo-multiselect data-initial-value='[&quot;2&quot;,&quot;4&quot;,&quot;8&quot;]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eLarguras a verificar&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-options='[&quot;2&quot;,&quot;4&quot;,&quot;8&quot;,&quot;12&quot;,&quot;16&quot;]' data-full-width='false' data-disabled='false'></marimo-multiselect></marimo-ui-element><marimo-ui-element object-id='ZBYS-1' random-id='cdb9be0c-630a-1365-975b-b7b0eb141bb2'><marimo-number data-initial-value='1000' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eTimeout por consulta (ms)&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-start='100' data-stop='10000' data-step='100' data-debounce='false' data-full-width='false' data-disabled='false'></marimo-number></marimo-ui-element></div><marimo-ui-element object-id='ZBYS-2' random-id='745a72f5-61af-4e86-5067-237ffcc3fe2b'><marimo-button data-initial-value='0' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eExecutar bateria de testes&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-kind='&quot;neutral&quot;' data-disabled='false' data-full-width='false'></marimo-button></marimo-ui-element></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "aLJB",
+      "code_hash": "d64e799b55201e6470c65ea00363b8fe",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"resultados-desta-execucao-z3-510\">Resultados desta execu\u00e7\u00e3o \u00b7 Z3 5.1.0</h3>\n<span class=\"paragraph\">Timeout: <strong>1000 ms</strong> por consulta. Tempo total: <strong>6.40 s</strong>.</span></span><marimo-ui-element object-id='aLJB-0' random-id='d4e423b3-0d48-6e41-04c3-a7cd6c404b1f'><marimo-table data-initial-value='[]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eConsultas efetivamente executadas&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-data='&quot;[{&#92;&quot;w&#92;&quot;:2,&#92;&quot;B&#92;&quot;:1,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;post&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad esperado&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad (s)&#92;&quot;:0.0055,&#92;&quot;Rank (s)&#92;&quot;:0.0033,&#92;&quot;Conclus\u00e3o&#92;&quot;:&#92;&quot;Confirmado&#92;&quot;,&#92;&quot;Raz\u00e3o Bad&#92;&quot;:&#92;&quot;&#92;&quot;,&#92;&quot;Raz\u00e3o Rank&#92;&quot;:&#92;&quot;&#92;&quot;},{&#92;&quot;w&#92;&quot;:2,&#92;&quot;B&#92;&quot;:1,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;pre&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad esperado&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad (s)&#92;&quot;:0.0035,&#92;&quot;Rank (s)&#92;&quot;:0.0031,&#92;&quot;Conclus\u00e3o&#92;&quot;:&#92;&quot;Confirmado&#92;&quot;,&#92;&quot;Raz\u00e3o Bad&#92;&quot;:&#92;&quot;&#92;&quot;,&#92;&quot;Raz\u00e3o Rank&#92;&quot;:&#92;&quot;&#92;&quot;},{&#92;&quot;w&#92;&quot;:2,&#92;&quot;B&#92;&quot;:1,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;post&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad esperado&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad (s)&#92;&quot;:0.0039,&#92;&quot;Rank (s)&#92;&quot;:0.0037,&#92;&quot;Conclus\u00e3o&#92;&quot;:&#92;&quot;Confirmado&#92;&quot;,&#92;&quot;Raz\u00e3o Bad&#92;&quot;:&#92;&quot;&#92;&quot;,&#92;&quot;Raz\u00e3o Rank&#92;&quot;:&#92;&quot;&#92;&quot;},{&#92;&quot;w&#92;&quot;:2,&#92;&quot;B&#92;&quot;:1,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;pre&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad esperado&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad (s)&#92;&quot;:0.0049,&#92;&quot;Rank (s)&#92;&quot;:0.0046,&#92;&quot;Conclus\u00e3o&#92;&quot;:&#92;&quot;Confirmado&#92;&quot;,&#92;&quot;Raz\u00e3o Bad&#92;&quot;:&#92;&quot;&#92;&quot;,&#92;&quot;Raz\u00e3o Rank&#92;&quot;:&#92;&quot;&#92;&quot;},{&#92;&quot;w&#92;&quot;:2,&#92;&quot;B&#92;&quot;:2,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;post&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;Bad esperado&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad (s)&#92;&quot;:0.0024,&#92;&quot;Rank (s)&#92;&quot;:0.0028,&#92;&quot;Conclus\u00e3o&#92;&quot;:&#92;&quot;Confirmado&#92;&quot;,&#92;&quot;Raz\u00e3o Bad&#92;&quot;:&#92;&quot;&#92;&quot;,&#92;&quot;Raz\u00e3o Rank&#92;&quot;:&#92;&quot;&#92;&quot;},{&#92;&quot;w&#92;&quot;:2,&#92;&quot;B&#92;&quot;:2,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;pre&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;Bad esperado&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad (s)&#92;&quot;:0.0024,&#92;&quot;Rank (s)&#92;&quot;:0.0029,&#92;&quot;Conclus\u00e3o&#92;&quot;:&#92;&quot;Confirmado&#92;&quot;,&#92;&quot;Raz\u00e3o Bad&#92;&quot;:&#92;&quot;&#92;&quot;,&#92;&quot;Raz\u00e3o Rank&#92;&quot;:&#92;&quot;&#92;&quot;},{&#92;&quot;w&#92;&quot;:2,&#92;&quot;B&#92;&quot;:2,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;post&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;Bad esperado&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad (s)&#92;&quot;:0.0028,&#92;&quot;Rank (s)&#92;&quot;:0.0038,&#92;&quot;Conclus\u00e3o&#92;&quot;:&#92;&quot;Confirmado&#92;&quot;,&#92;&quot;Raz\u00e3o Bad&#92;&quot;:&#92;&quot;&#92;&quot;,&#92;&quot;Raz\u00e3o Rank&#92;&quot;:&#92;&quot;&#92;&quot;},{&#92;&quot;w&#92;&quot;:2,&#92;&quot;B&#92;&quot;:2,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;pre&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;Bad esperado&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad (s)&#92;&quot;:0.0029,&#92;&quot;Rank (s)&#92;&quot;:0.0044,&#92;&quot;Conclus\u00e3o&#92;&quot;:&#92;&quot;Confirmado&#92;&quot;,&#92;&quot;Raz\u00e3o Bad&#92;&quot;:&#92;&quot;&#92;&quot;,&#92;&quot;Raz\u00e3o Rank&#92;&quot;:&#92;&quot;&#92;&quot;},{&#92;&quot;w&#92;&quot;:4,&#92;&quot;B&#92;&quot;:9,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;post&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad esperado&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad (s)&#92;&quot;:0.071,&#92;&quot;Rank (s)&#92;&quot;:0.0201,&#92;&quot;Conclus\u00e3o&#92;&quot;:&#92;&quot;Confirmado&#92;&quot;,&#92;&quot;Raz\u00e3o Bad&#92;&quot;:&#92;&quot;&#92;&quot;,&#92;&quot;Raz\u00e3o Rank&#92;&quot;:&#92;&quot;&#92;&quot;},{&#92;&quot;w&#92;&quot;:4,&#92;&quot;B&#92;&quot;:9,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;pre&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad esperado&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Bad (s)&#92;&quot;:0.0185,&#92;&quot;Rank (s)&#92;&quot;:0.0234,&#92;&quot;Conclus\u00e3o&#92;&quot;:&#92;&quot;Confirmado&#92;&quot;,&#92;&quot;Raz\u00e3o Bad&#92;&quot;:&#92;&quot;&#92;&quot;,&#92;&quot;Raz\u00e3o Rank&#92;&quot;:&#92;&quot;&#92;&quot;}]&quot;' data-total-rows='24' data-total-columns='12' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='true' data-page-size='10' data-show-filters='false' data-show-download='true' data-show-search='true' data-show-column-summaries='true' data-show-data-types='true' data-show-page-size-selector='true' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-hidden-columns='[]' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element><marimo-ui-element object-id='aLJB-1' random-id='74e1469f-a1ad-8684-9dd9-9a5892ffdfbf'><marimo-table data-initial-value='[]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eTestes concretos independentes&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-data='&quot;[{&#92;&quot;w&#92;&quot;:2,&#92;&quot;Entradas verificadas&#92;&quot;:4,&#92;&quot;Tempo (s)&#92;&quot;:0.0,&#92;&quot;Resultado&#92;&quot;:&#92;&quot;Limite e assert confirmados&#92;&quot;},{&#92;&quot;w&#92;&quot;:4,&#92;&quot;Entradas verificadas&#92;&quot;:16,&#92;&quot;Tempo (s)&#92;&quot;:0.0,&#92;&quot;Resultado&#92;&quot;:&#92;&quot;Limite e assert confirmados&#92;&quot;},{&#92;&quot;w&#92;&quot;:8,&#92;&quot;Entradas verificadas&#92;&quot;:256,&#92;&quot;Tempo (s)&#92;&quot;:0.0003,&#92;&quot;Resultado&#92;&quot;:&#92;&quot;Limite e assert confirmados&#92;&quot;}]&quot;' data-total-rows='3' data-total-columns='4' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='false' data-page-size='10' data-show-filters='false' data-show-download='true' data-show-search='true' data-show-column-summaries='false' data-show-data-types='true' data-show-page-size-selector='false' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-hidden-columns='[]' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "nHfw",
+      "code_hash": "7bcd29de691c5da0c26e44dfce4245fd",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"eficiencia-e-limites-observados\">Efici\u00eancia e limites observados</h3>\n<span class=\"paragraph\">Compara os tempos por largura e codifica\u00e7\u00e3o. As somas incluem ambos os sentidos e os dois valores de B. Um timeout mede o limite imposto, n\u00e3o o tempo necess\u00e1rio para resolver a consulta. Estes tempos dependem da m\u00e1quina e da vers\u00e3o do Z3.</span></span><marimo-ui-element object-id='nHfw-0' random-id='5e583c60-dfe9-64aa-324a-249290836328'><marimo-table data-initial-value='[]' data-label='null' data-data='&quot;[{&#92;&quot;w&#92;&quot;:2,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Tempo total das consultas (s)&#92;&quot;:0.0259,&#92;&quot;Consultas Bad inconclusivas&#92;&quot;:0,&#92;&quot;Linhas confirmadas&#92;&quot;:4},{&#92;&quot;w&#92;&quot;:2,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Tempo total das consultas (s)&#92;&quot;:0.031,&#92;&quot;Consultas Bad inconclusivas&#92;&quot;:0,&#92;&quot;Linhas confirmadas&#92;&quot;:4},{&#92;&quot;w&#92;&quot;:4,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Tempo total das consultas (s)&#92;&quot;:0.2001,&#92;&quot;Consultas Bad inconclusivas&#92;&quot;:0,&#92;&quot;Linhas confirmadas&#92;&quot;:4},{&#92;&quot;w&#92;&quot;:4,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Tempo total das consultas (s)&#92;&quot;:0.0638,&#92;&quot;Consultas Bad inconclusivas&#92;&quot;:0,&#92;&quot;Linhas confirmadas&#92;&quot;:4},{&#92;&quot;w&#92;&quot;:8,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Tempo total das consultas (s)&#92;&quot;:4.4208,&#92;&quot;Consultas Bad inconclusivas&#92;&quot;:3,&#92;&quot;Linhas confirmadas&#92;&quot;:1},{&#92;&quot;w&#92;&quot;:8,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Tempo total das consultas (s)&#92;&quot;:1.5044,&#92;&quot;Consultas Bad inconclusivas&#92;&quot;:0,&#92;&quot;Linhas confirmadas&#92;&quot;:4}]&quot;' data-total-rows='6' data-total-columns='5' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='false' data-page-size='10' data-show-filters='false' data-show-download='true' data-show-search='true' data-show-column-summaries='false' data-show-data-types='true' data-show-page-size-selector='true' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-hidden-columns='[]' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "xXTn",
+      "code_hash": "e78cfc251446e5b0646b4cac75555662",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"6-resultados-de-referencia\">6 \u00b7 Resultados de refer\u00eancia</h2>\n<span class=\"paragraph\">A tabela seguinte cont\u00e9m os registos de refer\u00eancia integrados neste documento: s\u00e3o registos anteriores, separados das novas execu\u00e7\u00f5es feitas pelo bot\u00e3o. A sa\u00edda integral identifica a vers\u00e3o do solver, o timeout e as raz\u00f5es das consultas inconclusivas.</span></span><marimo-ui-element object-id='xXTn-0' random-id='87116d8e-d232-33b2-9fe7-01d1914d98a2'><marimo-table data-initial-value='[]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eResultados de refer\u00eancia&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-data='&quot;[{&#92;&quot;w&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;B&#92;&quot;:&#92;&quot;1&#92;&quot;,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;post&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Segundos Bad/Rank&#92;&quot;:&#92;&quot;0.006/0.006&#92;&quot;},{&#92;&quot;w&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;B&#92;&quot;:&#92;&quot;1&#92;&quot;,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;pre&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Segundos Bad/Rank&#92;&quot;:&#92;&quot;0.004/0.004&#92;&quot;},{&#92;&quot;w&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;B&#92;&quot;:&#92;&quot;1&#92;&quot;,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;post&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Segundos Bad/Rank&#92;&quot;:&#92;&quot;0.005/0.005&#92;&quot;},{&#92;&quot;w&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;B&#92;&quot;:&#92;&quot;1&#92;&quot;,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;pre&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Segundos Bad/Rank&#92;&quot;:&#92;&quot;0.006/0.005&#92;&quot;},{&#92;&quot;w&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;B&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;post&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Segundos Bad/Rank&#92;&quot;:&#92;&quot;0.003/0.004&#92;&quot;},{&#92;&quot;w&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;B&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;pre&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Segundos Bad/Rank&#92;&quot;:&#92;&quot;0.003/0.004&#92;&quot;},{&#92;&quot;w&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;B&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;post&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Segundos Bad/Rank&#92;&quot;:&#92;&quot;0.003/0.005&#92;&quot;},{&#92;&quot;w&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;B&#92;&quot;:&#92;&quot;2&#92;&quot;,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;Int&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;pre&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;sat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Segundos Bad/Rank&#92;&quot;:&#92;&quot;0.004/0.005&#92;&quot;},{&#92;&quot;w&#92;&quot;:&#92;&quot;4&#92;&quot;,&#92;&quot;B&#92;&quot;:&#92;&quot;9&#92;&quot;,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;post&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Segundos Bad/Rank&#92;&quot;:&#92;&quot;0.126/0.029&#92;&quot;},{&#92;&quot;w&#92;&quot;:&#92;&quot;4&#92;&quot;,&#92;&quot;B&#92;&quot;:&#92;&quot;9&#92;&quot;,&#92;&quot;Codifica\u00e7\u00e3o&#92;&quot;:&#92;&quot;BitVec&#92;&quot;,&#92;&quot;Sentido&#92;&quot;:&#92;&quot;pre&#92;&quot;,&#92;&quot;Bad&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;BadRank&#92;&quot;:&#92;&quot;unsat&#92;&quot;,&#92;&quot;Segundos Bad/Rank&#92;&quot;:&#92;&quot;0.027/0.035&#92;&quot;}]&quot;' data-total-rows='32' data-total-columns='7' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='true' data-page-size='10' data-show-filters='false' data-show-download='true' data-show-search='true' data-show-column-summaries='true' data-show-data-types='true' data-show-page-size-selector='true' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-hidden-columns='[]' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element><marimo-accordion data-labels='[&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eSa\u00edda integral dos registos&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;]' data-multiple='false' data-expanded='[]'><div><span class=\"markdown prose dark:prose-invert contents\"><div class=\"language-text codehilite\"><pre><span></span><code>Z3 5.1.0; timeout por consulta: 1000 ms\nBad: sat=overflow alcan\u00e7\u00e1vel; unsat=inacess\u00edvel. BadRank esperado: unsat.\nw | B | codifica\u00e7\u00e3o | sentido | Bad | BadRank | segundos (Bad/Rank)\n2 | 1 | BitVec | post | unsat | unsat | 0.006/0.006\n2 | 1 | BitVec | pre | unsat | unsat | 0.004/0.004\n2 | 1 | Int | post | unsat | unsat | 0.005/0.005\n2 | 1 | Int | pre | unsat | unsat | 0.006/0.005\n2 | 2 | BitVec | post | sat | unsat | 0.003/0.004\n2 | 2 | BitVec | pre | sat | unsat | 0.003/0.004\n2 | 2 | Int | post | sat | unsat | 0.003/0.005\n2 | 2 | Int | pre | sat | unsat | 0.004/0.005\nM=3; B_max=1; n=1: (0, 1, 1) -&gt; error (s+t_next=4)\nSimula\u00e7\u00e3o exaustiva: 4 entradas; limite e assert nas sa\u00eddas normais confirmados.\n4 | 9 | BitVec | post | unsat | unsat | 0.126/0.029\n4 | 9 | BitVec | pre | unsat | unsat | 0.027/0.035\n4 | 9 | Int | post | unsat | unsat | 0.016/0.008\n4 | 9 | Int | pre | unsat | unsat | 0.022/0.006\n4 | 10 | BitVec | post | sat | unsat | 0.016/0.031\n4 | 10 | BitVec | pre | sat | unsat | 0.012/0.031\n4 | 10 | Int | post | sat | unsat | 0.013/0.007\n4 | 10 | Int | pre | sat | unsat | 0.016/0.008\nM=15; B_max=9; n=9: (0, 1, 1) -&gt; (1, 4, 3) -&gt; (2, 9, 5) -&gt; error (s+t_next=16)\nSimula\u00e7\u00e3o exaustiva: 16 entradas; limite e assert nas sa\u00eddas normais confirmados.\n8 | 225 | BitVec | post | timeout | unsat | 1.000/0.158\n  Bad: b'canceled'\n8 | 225 | BitVec | pre | timeout | unsat | 1.000/0.191\n  Bad: b'canceled'\n8 | 225 | Int | post | unsat | unsat | 0.567/0.025\n8 | 225 | Int | pre | unsat | unsat | 0.464/0.027\n8 | 226 | BitVec | post | timeout | unsat | 1.081/0.169\n  Bad: b'canceled'\n8 | 226 | BitVec | pre | timeout | unsat | 1.000/0.186\n  Bad: b'canceled'\n8 | 226 | Int | post | sat | unsat | 0.494/0.022\n8 | 226 | Int | pre | sat | unsat | 0.411/0.023\nM=255; B_max=225; n=225: (0, 1, 1) -&gt; (1, 4, 3) -&gt; (2, 9, 5) -&gt; (3, 16, 7) -&gt; (4, 25, 9) -&gt; (5, 36, 11) -&gt; (6, 49, 13) -&gt; (7, 64, 15) -&gt; (8, 81, 17) -&gt; (9, 100, 19) -&gt; (10, 121, 21) -&gt; (11, 144, 23) -&gt; (12, 169, 25) -&gt; (13, 196, 27) -&gt; (14, 225, 29) -&gt; error (s+t_next=256)\nSimula\u00e7\u00e3o exaustiva: 256 entradas; limite e assert nas sa\u00eddas normais confirmados.\n\n\nEscalabilidade \u00b7 w=16\nZ3 5.1.0; timeout por consulta: 1000 ms\nBad: sat=overflow alcan\u00e7\u00e1vel; unsat=inacess\u00edvel. BadRank esperado: unsat.\nw | B | codifica\u00e7\u00e3o | sentido | Bad | BadRank | segundos (Bad/Rank)\n16 | 65025 | BitVec | post | timeout | unsat | 1.005/0.589\n  Bad: b'canceled'\n16 | 65025 | BitVec | pre | timeout | unsat | 1.001/0.585\n  Bad: b'canceled'\n16 | 65025 | Int | post | timeout | unsat | 1.001/0.059\n  Bad: b'canceled'\n16 | 65025 | Int | pre | timeout | unsat | 1.000/0.055\n  Bad: b'canceled'\n16 | 65026 | BitVec | post | timeout | unsat | 1.000/0.672\n  Bad: b'canceled'\n16 | 65026 | BitVec | pre | timeout | unsat | 1.000/0.707\n  Bad: b'canceled'\n16 | 65026 | Int | post | timeout | unsat | 1.000/0.057\n  Bad: b'canceled'\n16 | 65026 | Int | pre | timeout | unsat | 1.000/0.058\n  Bad: b'canceled'\nM=65535; B_max=65025; n=65025: (0, 1, 1) -&gt; (1, 4, 3) -&gt; (2, 9, 5) -&gt; (3, 16, 7) -&gt; (4, 25, 9) -&gt; (5, 36, 11) -&gt; (6, 49, 13) -&gt; (7, 64, 15) -&gt; (8, 81, 17) -&gt; (9, 100, 19) -&gt; (10, 121, 21) -&gt; (11, 144, 23) -&gt; (12, 169, 25) -&gt; (13, 196, 27) -&gt; (14, 225, 29) -&gt; (15, 256, 31) -&gt; (16, 289, 33) -&gt; (17, 324, 35) -&gt; (18, 361, 37) -&gt; (19, 400, 39) -&gt; (20, 441, 41) -&gt; (21, 484, 43) -&gt; (22, 529, 45) -&gt; (23, 576, 47) -&gt; (24, 625, 49) -&gt; (25, 676, 51) -&gt; (26, 729, 53) -&gt; (27, 784, 55) -&gt; (28, 841, 57) -&gt; (29, 900, 59) -&gt; (30, 961, 61) -&gt; (31, 1024, 63) -&gt; (32, 1089, 65) -&gt; (33, 1156, 67) -&gt; (34, 1225, 69) -&gt; (35, 1296, 71) -&gt; (36, 1369, 73) -&gt; (37, 1444, 75) -&gt; (38, 1521, 77) -&gt; (39, 1600, 79) -&gt; (40, 1681, 81) -&gt; (41, 1764, 83) -&gt; (42, 1849, 85) -&gt; (43, 1936, 87) -&gt; (44, 2025, 89) -&gt; (45, 2116, 91) -&gt; (46, 2209, 93) -&gt; (47, 2304, 95) -&gt; (48, 2401, 97) -&gt; (49, 2500, 99) -&gt; (50, 2601, 101) -&gt; (51, 2704, 103) -&gt; (52, 2809, 105) -&gt; (53, 2916, 107) -&gt; (54, 3025, 109) -&gt; (55, 3136, 111) -&gt; (56, 3249, 113) -&gt; (57, 3364, 115) -&gt; (58, 3481, 117) -&gt; (59, 3600, 119) -&gt; (60, 3721, 121) -&gt; (61, 3844, 123) -&gt; (62, 3969, 125) -&gt; (63, 4096, 127) -&gt; (64, 4225, 129) -&gt; (65, 4356, 131) -&gt; (66, 4489, 133) -&gt; (67, 4624, 135) -&gt; (68, 4761, 137) -&gt; (69, 4900, 139) -&gt; (70, 5041, 141) -&gt; (71, 5184, 143) -&gt; (72, 5329, 145) -&gt; (73, 5476, 147) -&gt; (74, 5625, 149) -&gt; (75, 5776, 151) -&gt; (76, 5929, 153) -&gt; (77, 6084, 155) -&gt; (78, 6241, 157) -&gt; (79, 6400, 159) -&gt; (80, 6561, 161) -&gt; (81, 6724, 163) -&gt; (82, 6889, 165) -&gt; (83, 7056, 167) -&gt; (84, 7225, 169) -&gt; (85, 7396, 171) -&gt; (86, 7569, 173) -&gt; (87, 7744, 175) -&gt; (88, 7921, 177) -&gt; (89, 8100, 179) -&gt; (90, 8281, 181) -&gt; (91, 8464, 183) -&gt; (92, 8649, 185) -&gt; (93, 8836, 187) -&gt; (94, 9025, 189) -&gt; (95, 9216, 191) -&gt; (96, 9409, 193) -&gt; (97, 9604, 195) -&gt; (98, 9801, 197) -&gt; (99, 10000, 199) -&gt; (100, 10201, 201) -&gt; (101, 10404, 203) -&gt; (102, 10609, 205) -&gt; (103, 10816, 207) -&gt; (104, 11025, 209) -&gt; (105, 11236, 211) -&gt; (106, 11449, 213) -&gt; (107, 11664, 215) -&gt; (108, 11881, 217) -&gt; (109, 12100, 219) -&gt; (110, 12321, 221) -&gt; (111, 12544, 223) -&gt; (112, 12769, 225) -&gt; (113, 12996, 227) -&gt; (114, 13225, 229) -&gt; (115, 13456, 231) -&gt; (116, 13689, 233) -&gt; (117, 13924, 235) -&gt; (118, 14161, 237) -&gt; (119, 14400, 239) -&gt; (120, 14641, 241) -&gt; (121, 14884, 243) -&gt; (122, 15129, 245) -&gt; (123, 15376, 247) -&gt; (124, 15625, 249) -&gt; (125, 15876, 251) -&gt; (126, 16129, 253) -&gt; (127, 16384, 255) -&gt; (128, 16641, 257) -&gt; (129, 16900, 259) -&gt; (130, 17161, 261) -&gt; (131, 17424, 263) -&gt; (132, 17689, 265) -&gt; (133, 17956, 267) -&gt; (134, 18225, 269) -&gt; (135, 18496, 271) -&gt; (136, 18769, 273) -&gt; (137, 19044, 275) -&gt; (138, 19321, 277) -&gt; (139, 19600, 279) -&gt; (140, 19881, 281) -&gt; (141, 20164, 283) -&gt; (142, 20449, 285) -&gt; (143, 20736, 287) -&gt; (144, 21025, 289) -&gt; (145, 21316, 291) -&gt; (146, 21609, 293) -&gt; (147, 21904, 295) -&gt; (148, 22201, 297) -&gt; (149, 22500, 299) -&gt; (150, 22801, 301) -&gt; (151, 23104, 303) -&gt; (152, 23409, 305) -&gt; (153, 23716, 307) -&gt; (154, 24025, 309) -&gt; (155, 24336, 311) -&gt; (156, 24649, 313) -&gt; (157, 24964, 315) -&gt; (158, 25281, 317) -&gt; (159, 25600, 319) -&gt; (160, 25921, 321) -&gt; (161, 26244, 323) -&gt; (162, 26569, 325) -&gt; (163, 26896, 327) -&gt; (164, 27225, 329) -&gt; (165, 27556, 331) -&gt; (166, 27889, 333) -&gt; (167, 28224, 335) -&gt; (168, 28561, 337) -&gt; (169, 28900, 339) -&gt; (170, 29241, 341) -&gt; (171, 29584, 343) -&gt; (172, 29929, 345) -&gt; (173, 30276, 347) -&gt; (174, 30625, 349) -&gt; (175, 30976, 351) -&gt; (176, 31329, 353) -&gt; (177, 31684, 355) -&gt; (178, 32041, 357) -&gt; (179, 32400, 359) -&gt; (180, 32761, 361) -&gt; (181, 33124, 363) -&gt; (182, 33489, 365) -&gt; (183, 33856, 367) -&gt; (184, 34225, 369) -&gt; (185, 34596, 371) -&gt; (186, 34969, 373) -&gt; (187, 35344, 375) -&gt; (188, 35721, 377) -&gt; (189, 36100, 379) -&gt; (190, 36481, 381) -&gt; (191, 36864, 383) -&gt; (192, 37249, 385) -&gt; (193, 37636, 387) -&gt; (194, 38025, 389) -&gt; (195, 38416, 391) -&gt; (196, 38809, 393) -&gt; (197, 39204, 395) -&gt; (198, 39601, 397) -&gt; (199, 40000, 399) -&gt; (200, 40401, 401) -&gt; (201, 40804, 403) -&gt; (202, 41209, 405) -&gt; (203, 41616, 407) -&gt; (204, 42025, 409) -&gt; (205, 42436, 411) -&gt; (206, 42849, 413) -&gt; (207, 43264, 415) -&gt; (208, 43681, 417) -&gt; (209, 44100, 419) -&gt; (210, 44521, 421) -&gt; (211, 44944, 423) -&gt; (212, 45369, 425) -&gt; (213, 45796, 427) -&gt; (214, 46225, 429) -&gt; (215, 46656, 431) -&gt; (216, 47089, 433) -&gt; (217, 47524, 435) -&gt; (218, 47961, 437) -&gt; (219, 48400, 439) -&gt; (220, 48841, 441) -&gt; (221, 49284, 443) -&gt; (222, 49729, 445) -&gt; (223, 50176, 447) -&gt; (224, 50625, 449) -&gt; (225, 51076, 451) -&gt; (226, 51529, 453) -&gt; (227, 51984, 455) -&gt; (228, 52441, 457) -&gt; (229, 52900, 459) -&gt; (230, 53361, 461) -&gt; (231, 53824, 463) -&gt; (232, 54289, 465) -&gt; (233, 54756, 467) -&gt; (234, 55225, 469) -&gt; (235, 55696, 471) -&gt; (236, 56169, 473) -&gt; (237, 56644, 475) -&gt; (238, 57121, 477) -&gt; (239, 57600, 479) -&gt; (240, 58081, 481) -&gt; (241, 58564, 483) -&gt; (242, 59049, 485) -&gt; (243, 59536, 487) -&gt; (244, 60025, 489) -&gt; (245, 60516, 491) -&gt; (246, 61009, 493) -&gt; (247, 61504, 495) -&gt; (248, 62001, 497) -&gt; (249, 62500, 499) -&gt; (250, 63001, 501) -&gt; (251, 63504, 503) -&gt; (252, 64009, 505) -&gt; (253, 64516, 507) -&gt; (254, 65025, 509) -&gt; error (s+t_next=65536)\n</code></pre></div></span></div></marimo-accordion><span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">No registo de refer\u00eancia, <code>w=2,4</code> confirma seguran\u00e7a em <code>B_max</code> e\ninseguran\u00e7a em <code>B_max+1</code>, nos dois sentidos e codifica\u00e7\u00f5es. Para <code>w=8</code>,\n<code>Int</code> conclui; <code>BitVec</code> atinge o timeout de 1 s. Todas as consultas\n<code>BadRank</code> d\u00e3o <code>unsat</code>. N\u00e3o extrapolamos esses tempos para outras m\u00e1quinas.</span>\n<span class=\"paragraph\">Para <code>w=16</code>, <marimo-tex class=\"arithmatex\">||(B_{max}=65025||)</marimo-tex>: as oito consultas <code>Bad</code> atingiram o\ntimeout de 1 s, nas duas codifica\u00e7\u00f5es e sentidos. As oito <code>BadRank</code>\nderam <code>unsat</code>. O tra\u00e7o concreto de <code>n=65025</code> termina em overflow\nao tentar somar <code>65025+511=65536</code>. Este caso evidencia o limite\nobservado da verifica\u00e7\u00e3o simb\u00f3lica com esse or\u00e7amento de tempo.</span>\n<span class=\"paragraph\">Para <code>w=4, B=10, n=9</code>, o controlo \u00e9:</span>\n<span class=\"paragraph\"><strong>(0,1,1) \u2192 (1,4,3) \u2192 (2,9,5) \u2192 error</strong>, pois <strong>9+7=16 &gt; 15</strong>.</span></span></div>"
+          }
+        }
+      ],
+      "console": []
+    }
+  ]
+}

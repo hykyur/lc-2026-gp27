@@ -1,0 +1,8 @@
+Declaração de uso de LLM
+
+Neste trabalho foi utilizado LLM para apoiar a resolução do exercício.
+A IA resolveu e implementou  a codificação das CHCs nos sentidos de pré-condições e
+pós-condições, a justificação da simplificação da representação BitVec para
+Int, a verificação da função de ranking através de BadRank e o desenvolvimento
+dos weakest preconditions por local do CFA. 
+A IA criou e organizou o notebook Marimo.
